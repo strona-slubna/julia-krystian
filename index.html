@@ -463,7 +463,7 @@
     </section>
 	    
     <section id="tables" class="section" style="background-color: #f2efe9;"> 
-        <h2 class="section-title">Twój Stolik</h2>
+        <h2 class="section-title">Twój Stół</h2>
         <p style="margin-bottom: 25px;">Wpisz swoje imię i nazwisko, aby <br class="mobile-break">sprawdzić, gdzie siedzisz:</p>
 		<!--Usuń przed weselem--> 
 		<p style="font-size: 0.85rem; color: #888; margin-bottom: 25px; font-style: italic;">
@@ -472,7 +472,7 @@
         <div class="table-search-container">
             <input type="text" id="guest-input" placeholder="Np. Jan Kowalski" oninput="searchTable()" disabled style="cursor: not-allowed;"> <!--Usuń disabled style przed weselem-->
             <div id="table-result">
-                <small>Twój numer stolika to:</small>
+                <small>Twój numer stołu to:</small>
                 <div id="table-number" style="font-size: 3rem; font-weight: bold;">-</div>
             </div>
         </div>
@@ -571,7 +571,7 @@
         <p>Nie możemy się doczekać!</p>
     </footer>
 
-    <script>
+ <script>
         // --- 1. OBSŁUGA MENU MOBILNEGO ---
         const hamburger = document.querySelector(".hamburger");
         const navMenu = document.querySelector(".nav-menu");
@@ -587,10 +587,92 @@
             navMenu.classList.remove("active");
         }));
 
-        // --- 2. POPRAWNA WYSZUKIWARKA STOLIKÓW Z SUPABASE ---
-        async function searchTable() {
-            const input = document.getElementById('guest-input').value.toLowerCase().trim();
+        // --- 2. BAZA GOŚCI I STOLIKÓW W KODZIE ---
+        // Tutaj wpisz swoich gości według poniższego schematu:
+const guests = [
+{ name: "Edyta Józefowicz", table: "1" },
+{ name: "Grzegorz Józefowicz", table: "1" },
+{ name: "Ewa Kułak", table: "1" },
+{ name: "Anna Pelc", table: "1" },
+{ name: "Marek Pelc", table: "1" },
+{ name: "Barbara Nester", table: "1" },
+{ name: "Kazimierz Nester", table: "1" },
+{ name: "Zdzisława Kułak", table: "1" },
+{ name: "Zbigniew Kułak", table: "1" },
+{ name: "Mariola Kułak", table: "1" },
+{ name: "Monika Kułak", table: "1" },
+{ name: "Tomasz Kułak", table: "1" },
+{ name: "Judyta Jachym", table: "1" },
+{ name: "Paweł Jachym", table: "1" },
+{ name: "Antoni Jachym", table: "1" },
+{ name: "Karol Kułak", table: "1" },
+{ name: "Janina Belcik", table: "1" },
+{ name: "Zdzisław Belcik", table: "1" },
+{ name: "Mariola Aszklar", table: "1" },
+{ name: "Mirosław Aszklar", table: "1" },
+{ name: "Jolanta Cysarz", table: "1" },
+{ name: "Piotr Cysarz", table: "1" },
+{ name: "Marcin Drozd", table: "1" },
+{ name: "Iwona Drozd", table: "1" },
+{ name: "Tomasz Belcik", table: "1" },
+{ name: "Kinga Belcik", table: "1" },
+{ name: "Jakub Belcik", table: "1" },
+{ name: "Agata Belcik", table: "2" },
+{ name: "Artur Belcik", table: "2" },
+{ name: "Maria Rogala", table: "2" },
+{ name: "Dariusz Rogala", table: "2" },
+{ name: "Marzena Zima", table: "2" },
+{ name: "Bogdan Zima", table: "2" },
+{ name: "Jakub Frydrych", table: "2" },
+{ name: "Paulina Rogala", table: "2" },
+{ name: "Filip Czarnik", table: "2" },
+{ name: "Jerzy Gunia", table: "2" },
+{ name: "Tomasz Gunia", table: "2" },
+{ name: "Anna Gunia", table: "2" },
+{ name: "Staś Gunia", table: "2" },
+{ name: "Łukasz Braja", table: "2" },
+{ name: "Renata Braja", table: "2" },
+{ name: "Rafał Rogala", table: "2" },
+{ name: "Agnieszka Rogala", table: "2" },
+{ name: "Helena Rogala", table: "2" },
+{ name: "Karol Nester", table: "3" },
+{ name: "Zofia Zygmunt", table: "3" },
+{ name: "Dawid Kułak", table: "3" },
+{ name: "Martyna Pietrzyk", table: "3" },
+{ name: "Hanna Jachym", table: "3" },
+{ name: "os. tow. Gabrieli", table: "3" },
+{ name: "Gabriela Kułak", table: "3" },
+{ name: "Zuzanna Belcik", table: "3" },
+{ name: "Krzysztof Buda", table: "3" },
+{ name: "Wiktoria Belcik", table: "3" },
+{ name: "os. tow. Bartłomieja", table: "3" },
+{ name: "Bartłomiej Wójcik", table: "3" },
+{ name: "Lucjan Swienty", table: "3" },
+{ name: "Rafał Sobolak", table: "3" },
+{ name: "Kacper Józefowicz", table: "3" },
+{ name: "Jakub Mondzelewski", table: "3" },
+{ name: "Łukasz Cysarz", table: "3" },
+{ name: "Emilia Welcer", table: "3" },
+{ name: "Paweł Cysarz", table: "3" },
+{ name: "Magdalena Aszklar", table: "3" },
+{ name: "Przemysław Marczak", table: "3" }
+        ];
+
+        // Funkcja usuwająca polskie znaki i wielkie litery (ułatwia gościom szukanie)
+        function normalizeText(text) {
+            return text
+                .toLowerCase()
+                .trim()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/ł/g, "l");
+        }
+
+        function searchTable() {
+            const rawInput = document.getElementById('guest-input').value;
+            const input = normalizeText(rawInput);
             const resultDiv = document.getElementById('table-result');
+            const labelDiv = document.getElementById('table-label');
             const numberDiv = document.getElementById('table-number');
 
             if (input.length < 3) {
@@ -598,26 +680,19 @@
                 return;
             }
 
-            // Zapytanie do tabeli 'wedding_guests'
-            const { data, error } = await supabaseClient
-                .from('wedding_guests')
-                .select('table_number')
-                .eq('name', input)
-                .maybeSingle();
+            // Szukamy dokładnego dopasowania imienia i nazwiska
+            const foundGuest = guests.find(g => normalizeText(g.name) === input);
 
-            if (error) {
-                console.error("Błąd pobierania danych ze strefy stolików:", error);
-                return;
-            }
-
-            if (data) {
+            if (foundGuest) {
                 resultDiv.style.background = '#800020';
-                numberDiv.style.fontSize = '3rem';
+                labelDiv.style.display = 'block';
+                numberDiv.style.fontSize = '2.5rem';
                 numberDiv.style.fontWeight = 'bold';
-                numberDiv.innerText = data.table_number;
+                numberDiv.innerText = foundGuest.table;
                 resultDiv.style.display = 'block';
-            } else if (input.length >= 10) {
+            } else if (input.length >= 6) {
                 resultDiv.style.background = '#555';
+                labelDiv.style.display = 'none';
                 numberDiv.style.fontSize = '1rem';
                 numberDiv.style.fontWeight = 'normal';
                 numberDiv.innerText = 'Nie znaleziono gościa o tym imieniu i nazwisku';
@@ -636,32 +711,6 @@
                 });
             });
         });
-
-        // --- 3. SKRYPT ODPOWIEDZIALNY ZA COUNTDOWN ---
-        (function() {
-            const target = new Date('2026-12-31T14:00:00');
-            function tick() {
-                const countdownElem = document.getElementById('wedding-countdown');
-                if (!countdownElem) return;
-
-                const diff = target - new Date();
-                if (diff <= 0) {
-                    countdownElem.innerHTML = '<p style="font-size:1.5rem; opacity:0.9;">Dzisiaj jest ten dzień!</p>';
-                    return;
-                }
-                const d = Math.floor(diff / 86400000);
-                const h = Math.floor((diff % 86400000) / 3600000);
-                const m = Math.floor((diff % 3600000) / 60000);
-                const s = Math.floor((diff % 60000) / 1000);
-                
-                document.getElementById('cd-days').textContent = d;
-                document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
-                document.getElementById('cd-mins').textContent = String(m).padStart(2,'0');
-                document.getElementById('cd-secs').textContent = String(s).padStart(2,'0');
-            }
-            tick();
-            setInterval(tick, 1000);
-        })();
     </script>
 </body>
 </html>
