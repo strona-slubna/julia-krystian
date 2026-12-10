@@ -397,24 +397,11 @@
                 display: inline; 
             }
         }
+		html {
+    scroll-behavior: smooth;
+}
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        const SUPABASE_URL = 'https://woebqhcstvzbtytmjeox.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_3GoVwmOCzEpa3PJfuLj6Mw_I4nq1aOm';
-        
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    </script>
-		<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-YB03DJ3LV1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-YB03DJ3LV1');
-</script>
 </head>
 <body>
 
@@ -702,15 +689,6 @@ const guests = [
             }
         }
 
-        // Smooth scroll
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
-            });
-        });
     </script>
 </body>
 </html>
